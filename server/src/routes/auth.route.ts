@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { handleRegister } from '../controllers/auth.controller.js';
+import { handleLogin, handleRegister } from '../controllers/auth.controller.js';
 
 const router = Router();
 
 router.post('/register', handleRegister);
+router.post('/login', handleLogin);
 
 export default router;
