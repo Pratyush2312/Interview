@@ -38,5 +38,5 @@ export const handleLogin = async (req: Request<{}, {}, LoginUser>, res: Response
         secure: true,
         sameSite: 'none'
     });
-    sendResponse(res, 200, 'User Logged In', accessToken);
+    sendResponse(res, 200, 'User Logged In', { user, accessToken });
 }
