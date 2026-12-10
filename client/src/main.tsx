@@ -1,5 +1,12 @@
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
+import AppRoutes from "./routes/AppRoutes.tsx";
+import { Provider } from "react-redux";
+import store from "./app/store.tsx";
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <Provider store={store}>
+    <AppRoutes />
+  </Provider>,
+);
