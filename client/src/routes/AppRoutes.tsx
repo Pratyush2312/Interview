@@ -4,11 +4,13 @@ import Login from "../features/auth/ui/pages/Login.js";
 import Dashboard from "../features/dashboard/ui/Dashboard.js";
 import ProtectedRoute from "./ProtectedRoute.js";
 import PublicRoute from "./PublicRoute.js";
+import MainLayout from "./../app/layouts/MainLayout";
+import Interview from "../features/interview/ui/Interview.js";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
     {
-      path: "/",
+      path: "/auth",
       element: <PublicRoute />,
       children: [
         {
@@ -22,12 +24,22 @@ const AppRoutes = () => {
       ],
     },
     {
-      path: "/dashboard",
+      path: "/",
       element: <ProtectedRoute />,
       children: [
         {
           path: "",
-          element: <Dashboard />,
+          element: <MainLayout />,
+          children: [
+            {
+              path: "dashboard",
+              element: <Dashboard />,
+            },
+            {
+              path: "interview",
+              element: <Interview />,
+            },
+          ],
         },
       ],
     },

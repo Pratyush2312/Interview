@@ -6,7 +6,7 @@ import { Navigate, Outlet } from 'react-router';
 const ProtectedRoute = () => {
     const { isAuthenticated, accessToken } = useAppSelector(state => state.auth);
     if (!isAuthenticated || !accessToken) { 
-        return <Navigate to={'/login'} replace/>
+        return <Navigate to={'/auth/login'} replace/>
     }
     return <Outlet/>
 }
