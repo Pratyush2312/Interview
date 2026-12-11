@@ -1,21 +1,27 @@
 import mongoose from "mongoose";
 
-const interviewSchema = new mongoose.Schema({
+export const interviewSchema = new mongoose.Schema({
     user: {
-        type: mongoose.Types.ObjectId,
+        type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: true
     },
-    duration: {
+    role: {
         type: String,
+        required:true
+    },
+    duration: {
+        type: Number,
         required: true
     },
     difficulty: {
+        type:String,
         enum: ['Beginner', 'Intermediate', 'Advanced'],
         required: true,
         default: 'Beginner'
     },
     type: {
+        type:String,
         enum: ['Technical', 'Behavioral', 'HR', 'Mixed'],
         required: true,
         default:'Technical'
@@ -24,7 +30,7 @@ const interviewSchema = new mongoose.Schema({
         type: String,
         default:null
     }
-})
+}, {timestamps:true})
 
 const InterviewModel = mongoose.model('Interview', interviewSchema);
 export default InterviewModel;
