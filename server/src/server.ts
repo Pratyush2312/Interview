@@ -1,7 +1,25 @@
 
+import { Server } from "socket.io";
 import { app } from "./app/app.js";
 import { connectDB } from "./config/db.js";
+import { createServer } from 'node:http';
+import { socketAuthMiddleware } from "./middleware/socketAuth.middleware.js";
 await connectDB();
-app.listen(3000, () => { 
-    console.log("Server listening on port 3000");
-})
+
+const httpServer = createServer(app);
+const io = new Server(httpServer);
+
+io.use(socketAuthMiddleware);
+
+io.on('connection', (socket) => {
+    console.log('Socket ID:', socket.id);
+    console.log('User ID:', socket.data.user._id);
+
+    socket.on('disconnect', () => {
+        console.log('Socket disconnected');
+    });
+});
+
+httpServer.listen(3000, () => {
+    console.log('Server running on port 3000');
+});

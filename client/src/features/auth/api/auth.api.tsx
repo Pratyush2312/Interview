@@ -12,7 +12,16 @@ export const registerApi = async (data: RegisterUser) => {
 
 export const loginApi = async (data: LoginUser) => {
   try {
-      const res = await api.post("/auth/login", data);
+    const res = await api.post("/auth/login", data);
+    return res.data.data;
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const refreshApi = async () => {
+  try {
+    const res = await api.post("/auth/me");
     return res.data.data;
   } catch (error) {
     console.log(error);

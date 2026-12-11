@@ -15,6 +15,11 @@ class UserDao {
         if (!user) return null;
         return user;
     }
+    async findUserById(userId: string): Promise<UserDocument | null>{
+        const user = await this.userModel.findById(userId);
+        if (!user) return null;
+        return user;
+    }
 }
 
 const UserDaoInstance = new UserDao(UserModel);

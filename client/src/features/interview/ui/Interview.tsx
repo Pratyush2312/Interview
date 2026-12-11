@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Mic, ArrowRight, Headphones } from "lucide-react";
+import { useNavigate } from "react-router";
 
 const INTERVIEW_TYPES = ["Technical", "Behavioral", "HR", "Mixed"] as const;
 
@@ -18,7 +19,7 @@ const Interview = () => {
   const [difficulty, setDifficulty] = useState<Difficulty>("Intermediate");
   const [duration, setDuration] = useState<Duration>(10);
   const [description, setDescription] = useState("");
-
+  const navigate = useNavigate();
   const handleStartInterview = () => {
     const config = {
       role: role.trim(),
@@ -27,7 +28,7 @@ const Interview = () => {
       duration,
       description: description.trim(),
     };
-
+    navigate("/interview/6b1be87e498fdef6c01ee428");
     console.log(config);
     // Connect interview API
   };

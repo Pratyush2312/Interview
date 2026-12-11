@@ -1,5 +1,5 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { handleLoginThunk, handleRegisterThunk } from "./auth.action";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { handleLoginThunk, handleMeThunk, handleRegisterThunk } from "./auth.action";
 import type { User } from "../../../types/auth.type";
 export interface UserSlice {
   user: User | null;
@@ -7,6 +7,7 @@ export interface UserSlice {
   isAuthenticated: boolean;
   error: string | null;
   isLoading: boolean;
+  isInitializing: boolean;
 }
 
 const initialState: UserSlice = {
@@ -15,12 +16,23 @@ const initialState: UserSlice = {
   isAuthenticated: false,
   error: null,
   isLoading: false,
+  isInitializing: false,
 };
 
 const authSlice = createSlice({
   name: "auth",
   initialState,
-  reducers: {},
+  reducers: {
+    setAccessToken: (state, action: PayloadAction<string>) => {
+      state.accessToken = action.payload;
+    },
+
+    clearAuth: (state) => {
+      state.user = null;
+      state.accessToken = null;
+      state.isAuthenticated = false;
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(handleRegisterThunk.rejected, (state, action) => {
       state.user = null;
@@ -64,7 +76,24 @@ const authSlice = createSlice({
       state.isLoading = false;
       state.error = null;
     });
+    builder.addCase(handleMeThunk.pending, (state) => {
+      state.isInitializing = true;
+    });
+
+    builder.addCase(handleMeThunk.fulfilled, (state, action) => {
+      state.user = action.payload;
+      state.isAuthenticated = true;
+      state.isInitializing = false;
+    });
+
+    builder.addCase(handleMeThunk.rejected, (state) => {
+      state.user = null;
+      state.accessToken = null;
+      state.isAuthenticated = false;
+      state.isInitializing = false;
+    });
   },
 });
 
+export const { setAccessToken, clearAuth } = authSlice.actions;
 export default authSlice.reducer;
