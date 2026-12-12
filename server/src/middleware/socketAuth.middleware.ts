@@ -1,6 +1,7 @@
 import type { Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import type { AuthPayload } from '../types/jwt.type.js';
+import { config } from '../config/config.js';
 
 export const socketAuthMiddleware = (
     socket: Socket,
@@ -12,10 +13,13 @@ export const socketAuthMiddleware = (
         if (!token) {
             return next(new Error('Unauthorized'));
         }
-
+        const secret = config.ACCESS_TOKEN_SECRET;
+        if (!secret) { 
+            return next(new Error('Jwt secret is required!'));
+        }
         const decoded = jwt.verify(
             token,
-            process.env.JWT_SECRET!
+           secret
         ) as AuthPayload;
 
         if (
@@ -29,6 +33,8 @@ export const socketAuthMiddleware = (
 
         next();
     } catch (error) {
+        console.error("Socket authentication error:", error);
+        next(new Error("Invalid or expired token"));
         next(new Error('Invalid or expired token'));
     }
 };
