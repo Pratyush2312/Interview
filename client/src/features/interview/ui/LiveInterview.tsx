@@ -15,7 +15,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { useSocket } from "../../../hooks/useSocket";
-
+import { useMicrophone } from "../../../hooks/useMicrophone";
 type Message = {
   id: string;
   role: "assistant" | "user";
@@ -34,14 +34,21 @@ const LiveInterview = () => {
   const { interviewId } = useParams();
   const navigate = useNavigate();
 
-  const [status, setStatus] = useState<InterviewStatus>("connecting");
+  const { isRecording, startRecording, stopRecording } = useMicrophone(
+    (chunk) => {
+      if (!socket.connected) return;
+      socket.emit("interview:audio", chunk);
+    },
+  );
 
+  const isMuted = !isRecording;
+
+  const [status, setStatus] = useState<InterviewStatus>("connecting");
   const [isConnected, setIsConnected] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentQuestion, setCurrentQuestion] = useState("");
   const [input, setInput] = useState("");
   const [showTranscript, setShowTranscript] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
   const [isSpeakerMuted, setIsSpeakerMuted] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [error, setError] = useState("");
@@ -451,7 +458,10 @@ const LiveInterview = () => {
         <section className="flex flex-col items-center gap-3 rounded-2xl border border-zinc-800 bg-[#111113] p-4">
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
-              onClick={() => setIsMuted((prev) => !prev)}
+              onClick={() => {
+                if (isRecording) stopRecording();
+                else startRecording();
+              }}
               aria-label="Toggle microphone"
               aria-pressed={!isMuted}
               title="Microphone preview"
