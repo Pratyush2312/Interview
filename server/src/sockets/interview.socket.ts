@@ -7,7 +7,9 @@ import { generateInterviewResponse } from "../services/ai/main.service.js";
 
 
 export const registerInterviewEvents = (socket: Socket) => {
-    socket.on('interview:join', async (interviewId: string) => {
+
+    // joining interview
+    socket.on("interview:join", async (interviewId: string) => {
         try {
             const user = socket.data.user as AuthPayload;
             if (typeof (interviewId) !== "string" || !mongoose.isObjectIdOrHexString(interviewId)) {
@@ -89,6 +91,16 @@ export const registerInterviewEvents = (socket: Socket) => {
             });
         }
     });
+
+    socket.on("interview:audio", async (chunk:Buffer) => { 
+        const interviewId = socket.data.interviewId;
+        if (!interviewId) return;
+
+        if (!Buffer.isBuffer(chunk) || chunk.length === 0) return;
+
+        console.log("Interview ID:", interviewId);
+        console.log("Audio chunk size:", chunk.length, "bytes");
+    })
 }
 
 
