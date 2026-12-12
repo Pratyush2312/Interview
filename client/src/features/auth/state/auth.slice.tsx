@@ -16,7 +16,7 @@ const initialState: UserSlice = {
   isAuthenticated: false,
   error: null,
   isLoading: false,
-  isInitializing: false,
+  isInitializing: true,
 };
 
 const authSlice = createSlice({

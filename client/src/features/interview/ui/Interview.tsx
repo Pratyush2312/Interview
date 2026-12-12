@@ -28,7 +28,7 @@ const Interview = () => {
       duration,
       description: description.trim(),
     };
-    navigate("/interview/6b1be87e498fdef6c01ee428");
+    navigate("/interview/6b1cf9eeeef96726307643de");
     console.log(config);
     // Connect interview API
   };
