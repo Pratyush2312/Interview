@@ -4,10 +4,12 @@ import mongoose from "mongoose";
 import InterviewDaoInstance from "../DAO/interview.dao.js";
 import { AppError } from "../utils/appError.util.js";
 import { generateInterviewResponse } from "../services/ai/main.service.js";
+import SttInstance from "../services/stt/stt.service.js";
 
 
 export const registerInterviewEvents = (socket: Socket) => {
-
+    let audioChunks: Buffer[] = [];
+    let isRecording = false;
     // joining interview
     socket.on("interview:join", async (interviewId: string) => {
         try {
@@ -26,6 +28,7 @@ export const registerInterviewEvents = (socket: Socket) => {
                 });
                 return;
             }
+            audioChunks = [];
             const roomId = `interview:${interviewId}`;
 
             await socket.join(roomId);
@@ -95,12 +98,32 @@ export const registerInterviewEvents = (socket: Socket) => {
     socket.on("interview:audio", async (chunk:Buffer) => { 
         const interviewId = socket.data.interviewId;
         if (!interviewId) return;
-
         if (!Buffer.isBuffer(chunk) || chunk.length === 0) return;
-
+        if (!isRecording) return;
+        audioChunks.push(chunk);
         console.log("Interview ID:", interviewId);
         console.log("Audio chunk size:", chunk.length, "bytes");
     })
+
+    socket.on("interview:audio:start", () => {
+        if (!socket.data.interviewId) return;
+        if (isRecording) return;
+
+        audioChunks = [];
+        isRecording = true;
+    });
+    
+    socket.on("interview:audio:stop", async () => { 
+        if (!isRecording) return;
+        isRecording = false;
+        const audio = Buffer.concat(audioChunks);
+        const res=await SttInstance.transcribe(audio);
+        console.log(res);
+    })
+    socket.on("disconnect", () => {
+        audioChunks = [];
+        isRecording = false;
+    });
 }
 
 
