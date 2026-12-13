@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
-export const useMicrophone = (onAudioChunk:(blob:Blob)=>void) => {
+interface MicrphoneOptions { 
+    onRecordingStart:()=>void,
+    onAudioChunk: (blob: Blob) => void,
+    onRecordingStop:()=>void
+}
+
+export const useMicrophone = (options:MicrphoneOptions) => {
     const streamRef = useRef<MediaStream | null>(null);
     const recorderRef = useRef<MediaRecorder | null>(null);
 
@@ -10,6 +16,7 @@ export const useMicrophone = (onAudioChunk:(blob:Blob)=>void) => {
         if (streamRef.current) return;
 
         try {
+            options.onRecordingStart();
             const stream =
                 await navigator.mediaDevices.getUserMedia({
                     audio: true,
@@ -17,16 +24,35 @@ export const useMicrophone = (onAudioChunk:(blob:Blob)=>void) => {
                 });
 
             streamRef.current = stream;
-
+            // const chunks: Blob[] = [];
             const recorder = new MediaRecorder(stream);
 
             recorderRef.current = recorder;
 
             recorder.ondataavailable = (event) => {
                 if (event.data.size > 0) {
-                    onAudioChunk(event.data);
+                    // console.log(event.data);
+                    // const audio = new Audio(URL.createObjectURL(event.data));
+
+                    // audio.play().catch(console.error);
+                    // onAudioChunk(event.data);
+                    options.onAudioChunk(event.data);
                 }
             };
+
+            // recorder.onstop = () => {
+            //     const audioBlob = new Blob(chunks, {
+            //         type: recorder.mimeType
+            //     });
+
+            //     console.log("Complete recording:", audioBlob);
+
+            //     const url = URL.createObjectURL(audioBlob);
+            //     const audio = new Audio(url);
+                
+            //     audio.onended = () => URL.revokeObjectURL(url);
+            //     audio.play().catch(console.error);
+            // };
 
             recorder.start(250);
 
@@ -60,6 +86,7 @@ export const useMicrophone = (onAudioChunk:(blob:Blob)=>void) => {
         recorderRef.current = null;
 
         setIsRecording(false);
+        options.onRecordingStop();
     };
 
 

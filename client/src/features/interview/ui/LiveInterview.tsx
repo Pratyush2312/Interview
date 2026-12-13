@@ -34,12 +34,20 @@ const LiveInterview = () => {
   const { interviewId } = useParams();
   const navigate = useNavigate();
 
-  const { isRecording, startRecording, stopRecording } = useMicrophone(
-    (chunk) => {
+  const { isRecording, startRecording, stopRecording } = useMicrophone({
+    onRecordingStart: () => {
+      if (!socket.connected) return;
+      socket.emit("interview:audio:start");
+    },
+    onAudioChunk: (chunk) => {
       if (!socket.connected) return;
       socket.emit("interview:audio", chunk);
     },
-  );
+    onRecordingStop: () => {
+      if (!socket.connected) return;
+      socket.emit("interview:audio:stop");
+    },
+  });
 
   const isMuted = !isRecording;
 
@@ -83,7 +91,6 @@ const LiveInterview = () => {
 
     const handleToken = (chunk: string) => {
       setStatus("responding");
-
       responseRef.current += chunk;
       setCurrentQuestion(responseRef.current);
     };
