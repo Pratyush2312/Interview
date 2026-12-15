@@ -6,7 +6,7 @@ app=FastAPI()
 def health():
     return{"message":"Service live and running"}
 
-@app.post('/upload')
+@app.post('/transcribe')
 async def transcribe(file:UploadFile):
     suffix=os.path.splitext(file.filename)[1]
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:

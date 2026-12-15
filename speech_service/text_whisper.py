@@ -12,7 +12,7 @@ model = WhisperModel(model_size, device="cuda", compute_type="int8")
 
 def stt(file):
     # start_time = time.perf_counter()
-    segments,info=model.transcribe(file,beam_size=5)
+    segments,info=model.transcribe(file,beam_size=5,vad_filter=True, condition_on_previous_text=False)
     print("Detected language-",info.language)
     res=""
     for segment in segments:
