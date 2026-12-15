@@ -16,4 +16,5 @@ export type InterviewMessageDocument = HydratedDocument<InterviewMessage>;
 export type CreateInterviewMessage = Omit<
     InterviewMessage,
     "createdAt" | "updatedAt"
->;
+    >;
+

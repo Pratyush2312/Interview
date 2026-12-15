@@ -14,12 +14,14 @@ export const model = new ChatOpenAI({
         baseURL: "https://api.cohere.ai/compatibility/v1"
     }
 });
+
+// First Generic -> yielded values type, Second Generic -> return type, Third Generic -> types of value passed through next
+// Retrieve interview and verify ownership
 export async function* generateInterviewResponse(
     interviewId: string,
     user: AuthPayload,
     content: string
-): AsyncGenerator<string> { // First Generic -> yielded values type, Second Generic -> return type, Third Generic -> types of value passed through next
-    // Retrieve interview and verify ownership
+): AsyncGenerator<string> { 
     const interview = await InterviewDaoInstance.findInterviewById(interviewId, user._id);
     if (!interview) {
         throw new AppError('Interview not found', 404);
