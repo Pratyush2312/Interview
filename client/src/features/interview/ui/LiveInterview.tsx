@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useSocket } from "../../../hooks/useSocket";
 import { useMicrophone } from "../../../hooks/useMicrophone";
+import { useInterview } from "../hooks/useInterview";
 type Message = {
   id: string;
   role: "assistant" | "user";
@@ -33,7 +34,6 @@ const LiveInterview = () => {
   const socket = useSocket();
   const { interviewId } = useParams();
   const navigate = useNavigate();
-
   const { isRecording, startRecording, stopRecording } = useMicrophone({
     onRecordingStart: () => {
       if (!socket.connected) return;
@@ -50,18 +50,27 @@ const LiveInterview = () => {
   });
 
   const isMuted = !isRecording;
-
+  const {
+    speak,
+    stop,
+    toggleSpeaker,
+    isSpeakerMuted,
+    isSpeaking,
+    setIsSpeakerMuted,
+    isSpeakerMutedRef,
+    sentenceBufferRef,
+  } = useInterview();
   const [status, setStatus] = useState<InterviewStatus>("connecting");
   const [isConnected, setIsConnected] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState("");
-  const [isSpeakerMuted, setIsSpeakerMuted] = useState(false);
+
   const [elapsedTime, setElapsedTime] = useState(0);
   const [error, setError] = useState("");
 
-  
   const responseRef = useRef("");
   const isGenerating = status === "thinking" || status === "responding";
-  
+  const isInterviewerActive = isGenerating || isSpeaking;
+
   // Socket events
   useEffect(() => {
     if (!interviewId) return;
@@ -81,6 +90,7 @@ const LiveInterview = () => {
 
     const handleThinking = () => {
       responseRef.current = "";
+      sentenceBufferRef.current = "";
       setCurrentQuestion("");
       setStatus("thinking");
     };
@@ -88,10 +98,23 @@ const LiveInterview = () => {
     const handleToken = (chunk: string) => {
       setStatus("responding");
       responseRef.current += chunk;
+      sentenceBufferRef.current += chunk;
+      let match = sentenceBufferRef.current.match(/^[\s\S]*?[.!?](?=\s|$)/);
+      while (match) {
+        speak(match[0]);
+        sentenceBufferRef.current = sentenceBufferRef.current.slice(
+          match[0].length,
+        );
+        match = sentenceBufferRef.current.match(/^[\s\S]*?[.!?](?=\s|$)/);
+      }
       setCurrentQuestion(responseRef.current);
     };
 
     const handleDone = () => {
+      if (sentenceBufferRef.current.trim()) {
+        speak(sentenceBufferRef.current.trim());
+      }
+      sentenceBufferRef.current = "";
       setStatus("ready");
     };
 
@@ -132,7 +155,7 @@ const LiveInterview = () => {
       socket.off("interview:done", handleDone);
       socket.off("interview:error", handleError);
     };
-  }, [socket, interviewId]);
+  }, [socket, interviewId, speak]);
 
   // Interview timer
   useEffect(() => {
@@ -144,8 +167,6 @@ const LiveInterview = () => {
 
     return () => window.clearInterval(interval);
   }, [isConnected, status === "connecting"]);
-
- 
 
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -214,8 +235,7 @@ const LiveInterview = () => {
 
       {/* Main content */}
       <main className="flex flex-1 flex-col gap-4 p-4 md:p-6">
-        <div
-          className="grid flex-1 grid-cols-1 gap-4">
+        <div className="grid flex-1 grid-cols-1 gap-4">
           {/* Interviewer panel */}
           <section className="flex min-h-[460px] min-w-0 flex-col gap-6 rounded-2xl border border-zinc-800 bg-[#111113] p-4 md:p-6">
             <div className="flex items-center justify-between gap-3">
@@ -230,7 +250,7 @@ const LiveInterview = () => {
             <div className="flex flex-1 flex-col items-center justify-center gap-5 py-10">
               <div
                 className={`flex size-28 items-center justify-center rounded-full border bg-zinc-900 md:size-36 ${
-                  isGenerating ? "border-zinc-400" : "border-zinc-700"
+                  isInterviewerActive ? "border-zinc-400" : "border-zinc-700"
                 }`}>
                 {status === "thinking" ? (
                   <LoaderCircle
@@ -255,20 +275,18 @@ const LiveInterview = () => {
                     <span
                       key={index}
                       className={`w-1 rounded-full ${
-                        isGenerating
+                        isInterviewerActive
                           ? "animate-pulse bg-zinc-400"
                           : "bg-zinc-700"
                       }`}
                       style={{
-                        height: isGenerating ? height : 5,
+                        height: isInterviewerActive ? height : 5,
                         animationDelay: `${index * 80}ms`,
                       }}
                     />
                   ),
                 )}
               </div>
-
-              
             </div>
 
             {/* Current question */}
@@ -291,14 +309,16 @@ const LiveInterview = () => {
               </div>
             )}
           </section>
-
-        
         </div>
 
         {/* Interview controls */}
         <section className="flex flex-col items-center gap-3 rounded-2xl border border-zinc-800 bg-[#111113] p-4">
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
+              disabled={
+                !isRecording &&
+                (isSpeaking || status !== "ready" || !isConnected)
+              }
               onClick={() => {
                 if (isRecording) stopRecording();
                 else startRecording();
@@ -315,14 +335,13 @@ const LiveInterview = () => {
             </button>
 
             <button
-              onClick={() => setIsSpeakerMuted((prev) => !prev)}
+              onClick={toggleSpeaker}
               aria-label="Toggle speaker"
               aria-pressed={!isSpeakerMuted}
               title="Speaker preview"
               className="flex size-12 items-center justify-center rounded-full border border-zinc-700 bg-zinc-800 transition hover:bg-zinc-700">
               {isSpeakerMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
             </button>
-
 
             <button
               onClick={endInterview}
